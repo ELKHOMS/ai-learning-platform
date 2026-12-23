@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="h4 mb-3">Certificates</h1><p class="text-muted">Finish every lesson in a subject, then score at least 80% on its exam.</p>
+<div class="row g-3">{% for sid, s in cat.subjects.items() %}{% set st = states[sid] %}<div class="col-md-6 col-lg-4"><div class="card p-3 h-100"><div class="fw-semibold">{{ s.title }}</div>
+{% if st == 'earned' %}{% set c = mine[sid] %}<div class="text-success small mb-2">Earned {{ c.issued_at.strftime('%d %b %Y') }} · score {{ (c.score*100)|round|int }}%</div><div class="d-flex gap-2"><a class="btn btn-sm btn-success" href="/certificates/{{ c.code }}.pdf">Download PDF</a><a class="btn btn-sm btn-outline-secondary" href="/verify/{{ c.code }}">Public link</a></div>
+{% elif st == 'ready' %}<div class="small-muted mb-2">All lessons done.</div><a class="btn btn-sm btn-primary align-self-start" href="/quiz/start?subject={{ sid }}&mode=exam">Take the exam</a>
+{% else %}<div class="small-muted">Complete all {{ s.lessons|length }} lessons to unlock the exam.</div>{% endif %}</div></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="h4 mb-3">Search</h1>
+<form class="mb-3" role="search"><div class="input-group" style="max-width:560px"><input class="form-control" name="q" value="{{ q }}" aria-label="Search lessons" placeholder="e.g. window functions"><button class="btn btn-primary">Search</button></div></form>
+{% if q %}{% for r in results %}<div class="card p-3 mb-2"><a class="fw-semibold" href="/lessons/{{ r.lesson.id }}">{{ r.lesson.title }}</a><div class="small-muted">{{ cat.subjects[r.lesson.subject_id].title }}</div><div class="small mt-1">{{ r.text[:220] }}{% if r.text|length > 220 %}…{% endif %}</div></div>
+{% else %}<p class="text-muted">No lessons match “{{ q }}”.</p>{% endfor %}{% endif %}
+{% endblock %}

@@ -1,0 +1,133 @@
+id: machine-learning
+title: Machine Learning
+description: Train models that generalise, and measure them honestly.
+lessons:
+  - id: ml-intro
+    title: Supervised learning and the train/test split
+    topic: ml-basics
+    minutes: 12
+    body: |
+      In **supervised learning** a model learns a mapping from features `X` to a known target `y`:
+      a number (**regression**, e.g. house price) or a class (**classification**, e.g. will churn).
+
+      The goal is to do well on **new** data. So hold data back:
+
+      ```python
+      from sklearn.model_selection import train_test_split
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.2, stratify=y, random_state=42)
+      ```
+
+      Fit and tune on the training data only. Look at the test set once, at the end. If you tune on it,
+      your score is optimistic.
+  - id: ml-fit
+    title: Overfitting, regularisation and cross-validation
+    topic: ml-generalisation
+    minutes: 14
+    body: |
+      * **Underfitting**: the model is too simple; training and validation scores are both poor.
+      * **Overfitting**: the model memorises noise; the training score is far better than validation.
+
+      Fixes for overfitting: more data, simpler models, **regularisation** (Ridge/Lasso penalties,
+      `max_depth` for trees), and early stopping.
+
+      **k-fold cross-validation** trains k models, each validated on a different fold, and averages the scores.
+      It gives a steadier estimate than one split. Put preprocessing inside a `Pipeline` so scaling or
+      encoding is learned only from the training folds; otherwise information **leaks** from validation data.
+  - id: ml-metrics
+    title: Choosing the right metric
+    topic: ml-metrics
+    minutes: 14
+    body: |
+      Accuracy misleads on imbalanced data: if 5% of customers churn, predicting "no churn" for everyone is 95% accurate.
+
+      * **Precision**: of those flagged, how many were right. Matters when acting on a flag is costly.
+      * **Recall**: of the real positives, how many were found. Matters when missing one is costly.
+      * **F1**: the harmonic mean of precision and recall.
+      * **ROC-AUC**: how well the model ranks positives above negatives, across all thresholds.
+      * Regression: **MAE** (average absolute error, in the target's units) and **RMSE** (punishes big errors).
+
+      Pick the threshold from the business cost of each mistake, not 0.5 by default.
+  - id: ml-models
+    title: Common models and when to use them
+    topic: ml-models
+    minutes: 12
+    body: |
+      * **Linear / logistic regression**: fast, interpretable coefficients, a strong baseline. Needs scaled features for regularisation.
+      * **Decision tree**: readable rules, overfits easily on its own.
+      * **Random forest**: many trees on random samples; robust, little tuning.
+      * **Gradient boosting** (XGBoost, LightGBM): often the best on tabular data; needs care with learning rate and depth.
+      * **k-means**: unsupervised clustering into k groups; scale features first.
+
+      Always compare against a simple baseline (the mean, or the majority class). A complex model that barely beats it is rarely worth shipping.
+questions:
+  - id: ml-q1
+    topic: ml-basics
+    difficulty: 1
+    prompt: Predicting next month's sales amount is
+    choices: ["Classification", "Regression", "Clustering", "Dimensionality reduction"]
+    answer: 1
+    explanation: The target is a continuous number.
+  - id: ml-q2
+    topic: ml-basics
+    difficulty: 2
+    prompt: Why use `stratify=y` in train_test_split?
+    choices: ["To shuffle", "To keep class proportions similar in train and test", "To make it faster", "To remove outliers"]
+    answer: 1
+    explanation: Stratifying keeps rare classes represented in both sets.
+  - id: ml-q3
+    topic: ml-generalisation
+    difficulty: 2
+    prompt: Training accuracy 99%, validation 71%. This is
+    choices: ["Underfitting", "Overfitting", "Data leakage fixed", "A perfect model"]
+    answer: 1
+    explanation: A large gap between train and validation is the signature of overfitting.
+  - id: ml-q4
+    topic: ml-generalisation
+    difficulty: 3
+    prompt: You scale all data with StandardScaler, then cross-validate. What's wrong?
+    choices: ["Nothing", "Validation folds influenced the scaling, leaking information", "Scaling is never needed", "Cross-validation can't use scaled data"]
+    answer: 1
+    explanation: Fit preprocessing inside a Pipeline so each fold learns it from training data only.
+  - id: ml-q5
+    topic: ml-generalisation
+    difficulty: 1
+    prompt: Which helps reduce overfitting?
+    choices: ["Adding noise features", "Regularisation", "Training longer", "Tuning on the test set"]
+    answer: 1
+    explanation: Regularisation penalises complexity.
+  - id: ml-q6
+    topic: ml-metrics
+    difficulty: 2
+    prompt: 2% of transactions are fraud. A model predicts "not fraud" always. Its accuracy is
+    choices: ["2%", "50%", "98%", "0%"]
+    answer: 2
+    explanation: "It is right on the 98% majority yet useless: check recall and precision."
+  - id: ml-q7
+    topic: ml-metrics
+    difficulty: 2
+    prompt: Missing a sick patient is far worse than a false alarm. Prioritise
+    choices: ["Precision", "Recall", "Accuracy", "Speed"]
+    answer: 1
+    explanation: Recall measures how many real positives you catch.
+  - id: ml-q8
+    topic: ml-metrics
+    difficulty: 3
+    prompt: What does ROC-AUC measure?
+    choices: ["Accuracy at threshold 0.5", "How well the model ranks positives above negatives", "Average error", "Training speed"]
+    answer: 1
+    explanation: AUC is threshold-free ranking quality.
+  - id: ml-q9
+    topic: ml-models
+    difficulty: 1
+    prompt: Which is unsupervised?
+    choices: ["Logistic regression", "Random forest", "k-means", "Gradient boosting"]
+    answer: 2
+    explanation: k-means finds groups without a target.
+  - id: ml-q10
+    topic: ml-models
+    difficulty: 2
+    prompt: Why compare a model with a simple baseline?
+    choices: ["To slow down training", "To see whether the complexity actually adds value", "Because sklearn requires it", "To get more features"]
+    answer: 1
+    explanation: A model that barely beats the mean is rarely worth its complexity.

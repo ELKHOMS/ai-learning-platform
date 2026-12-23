@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="/subjects/{{ s.id }}">{{ s.title }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ lesson.title }}</li></ol></nav>
+<div class="row g-3"><div class="col-lg-8"><article class="card p-4">
+  <div class="d-flex justify-content-between align-items-start"><h1 class="h3">{{ lesson.title }}</h1>
+    <form method="post" action="/lessons/{{ lesson.id }}/bookmark">{{ csrf() }}<button class="btn btn-sm {% if bookmarked %}btn-warning{% else %}btn-outline-secondary{% endif %}" aria-pressed="{{ 'true' if bookmarked else 'false' }}">{% if bookmarked %}★ Bookmarked{% else %}☆ Bookmark{% endif %}</button></form></div>
+  <div class="small-muted mb-3">{{ lesson.minutes }} min read</div>
+  <div class="lesson-body">{{ lesson.html|safe }}</div>
+  <hr><div class="d-flex flex-wrap gap-2 justify-content-between">
+    {% if prev %}<a class="btn btn-outline-secondary" href="/lessons/{{ prev.id }}">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+    {% if not done %}<form method="post" action="/lessons/{{ lesson.id }}/complete">{{ csrf() }}<button class="btn btn-primary">Mark as complete</button></form>{% else %}<span class="badge text-bg-success align-self-center p-2">Completed</span>{% endif %}
+    {% if next %}<a class="btn btn-outline-secondary" href="/lessons/{{ next.id }}">{{ next.title }} →</a>{% endif %}
+  </div></article></div>
+<div class="col-lg-4"><div class="card p-3 mb-3"><h2 class="h6">Check yourself</h2><p class="small-muted">A short quiz on this lesson's topic. Mistakes go to your review deck.</p><a class="btn btn-outline-primary btn-sm" href="/quiz/start?subject={{ s.id }}&topic={{ lesson.topic }}">Practise this topic</a></div>
+  <div class="card p-3" id="notes"><h2 class="h6"><label for="note">My notes</label></h2><form method="post" action="/lessons/{{ lesson.id }}/note">{{ csrf() }}<textarea class="form-control mb-2" id="note" name="body" rows="7" maxlength="5000" placeholder="Write what you want to remember">{{ note.body if note else '' }}</textarea><button class="btn btn-sm btn-primary">Save note</button></form></div></div>
+</div>
+{% endblock %}

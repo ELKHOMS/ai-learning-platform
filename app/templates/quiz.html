@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<div class="mx-auto" style="max-width:720px">
+<div class="d-flex justify-content-between small-muted mb-2"><span>{{ s.title }}{% if a.topic %} · {{ cat.topic_title(a.topic) }}{% endif %}{% if a.mode == 'exam' %} · certificate exam{% endif %}</span><span>Question {{ n }} of {{ a.length }}</span></div>
+<div class="progress mb-3" role="progressbar" aria-label="Quiz progress"><div class="progress-bar" style="width: {{ ((n-1)/a.length*100)|round|int }}%"></div></div>
+<form method="post" action="/quiz/{{ a.id }}/answer" class="card p-4">{{ csrf() }}<input type="hidden" name="question_id" value="{{ q.id }}">
+  <fieldset><legend class="h5 mb-3">{{ q.prompt_html|safe }}</legend>
+  {% for c in choices %}<input class="btn-check" type="radio" name="choice" id="c{{ loop.index0 }}" value="{{ loop.index0 }}" required><label class="choice" for="c{{ loop.index0 }}">{{ c }}</label>{% endfor %}</fieldset>
+  <div class="d-flex justify-content-between align-items-center mt-2"><span class="small-muted">Difficulty: {{ ['', 'easy', 'medium', 'hard'][q.difficulty] }}</span><button class="btn btn-primary">Check answer</button></div>
+</form></div>
+{% endblock %}

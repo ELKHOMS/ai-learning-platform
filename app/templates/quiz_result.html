@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import pct with context %}{% block content %}
+<div class="mx-auto" style="max-width:720px"><div class="card p-4">
+  <h1 class="h4">{{ s.title }}{% if a.mode == 'exam' %} certificate exam{% endif %}: {{ pct(a.score) }}</h1>
+  <p class="text-muted">{{ a.answers|selectattr('correct')|list|length }} of {{ a.answers|length }} correct.</p>
+  {% if a.mode == 'exam' %}{% if cert %}<div class="alert alert-success">Certificate earned. <a href="/certificates">See your certificates</a></div>
+  {% else %}<div class="alert alert-warning">You need {{ pct(pass_mark) }} to pass. Review the topics below and try again.</div>{% endif %}{% endif %}
+  <ul class="list-group mb-3">{% for ans in a.answers %}{% set q = cat.questions[ans.question_id] %}<li class="list-group-item d-flex justify-content-between"><span>{{ q.prompt_html|safe }}</span><span>{% if ans.correct %}✅{% else %}❌{% endif %}</span></li>{% endfor %}</ul>
+  <div class="d-flex gap-2"><a class="btn btn-primary" href="/dashboard">Back to dashboard</a><a class="btn btn-outline-secondary" href="/quiz/start?subject={{ s.id }}{% if a.topic %}&topic={{ a.topic }}{% endif %}{% if a.mode == 'exam' %}&mode=exam{% endif %}">Try again</a></div>
+</div></div>
+{% endblock %}

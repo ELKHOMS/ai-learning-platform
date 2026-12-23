@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="h4 mb-3">Notes and bookmarks</h1>
+<div class="row g-3"><div class="col-lg-7"><div class="card p-3"><h2 class="h6">Notes</h2>
+{% for n in notes %}{% set l = cat.lessons.get(n.lesson_id) %}<div class="border-bottom py-2"><a class="fw-semibold" href="/lessons/{{ n.lesson_id }}#notes">{{ l.title if l else n.lesson_id }}</a><div class="small" style="white-space: pre-wrap">{{ n.body }}</div><div class="small-muted">Updated {{ n.updated_at.strftime('%d %b %Y') }}</div></div>
+{% else %}<p class="text-muted mb-0">No notes yet. Every lesson has a notes box.</p>{% endfor %}</div></div>
+<div class="col-lg-5"><div class="card p-3"><h2 class="h6">Bookmarks</h2>
+{% for b in marks %}{% set l = cat.lessons.get(b.lesson_id) %}{% if l %}<div class="py-1"><a href="/lessons/{{ l.id }}">{{ l.title }}</a> <span class="small-muted">{{ cat.subjects[l.subject_id].title }}</span></div>{% endif %}
+{% else %}<p class="text-muted mb-0">No bookmarks yet.</p>{% endfor %}</div></div></div>
+{% endblock %}

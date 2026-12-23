@@ -1,0 +1,129 @@
+id: power-bi
+title: Power BI
+description: Model data and build dashboards people actually use.
+lessons:
+  - id: pbi-model
+    title: Star schema and relationships
+    topic: pbi-model
+    minutes: 12
+    body: |
+      Power BI works best with a **star schema**: one **fact** table of events (sales lines, visits) surrounded
+      by **dimension** tables that describe them (Date, Product, Customer, Store).
+
+      * Relationships run one-to-many from a dimension to the fact table.
+      * Keep filter direction **single** (dimension → fact) unless you have a clear reason; bi-directional
+        filters create ambiguity and slow models.
+      * Always add a proper **Date table** and mark it as the date table, so time intelligence works.
+
+      Avoid one huge flat table: it repeats text, grows the file and makes measures harder to write.
+  - id: pbi-powerquery
+    title: Cleaning with Power Query
+    topic: pbi-powerquery
+    minutes: 10
+    body: |
+      Power Query records every transformation as a step (written in the **M** language), so a refresh
+      reapplies the same cleaning to new data.
+
+      Common steps: set data types first, remove unused columns early, trim and clean text, split columns,
+      unpivot wide month columns into rows, and merge (join) lookup tables.
+
+      Steps that can be **folded** back to the source database run there, which is much faster. Keep foldable
+      steps (filters, column selection) before steps that break folding (adding index columns, custom functions).
+  - id: pbi-dax
+    title: DAX measures and filter context
+    topic: pbi-dax
+    minutes: 15
+    body: |
+      A **measure** is evaluated for each cell of a visual, in that cell's **filter context**.
+
+      ```
+      Revenue = SUMX(Sales, Sales[Quantity] * Sales[Unit Price])
+      Revenue LY = CALCULATE([Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
+      Revenue YoY % = DIVIDE([Revenue] - [Revenue LY], [Revenue LY])
+      ```
+
+      * `CALCULATE` changes the filter context; it is the most important DAX function.
+      * Use `DIVIDE` instead of `/` to avoid divide-by-zero errors.
+      * Prefer **measures** to **calculated columns** for anything you aggregate; columns are computed at
+        refresh and stored, measures are computed at query time.
+  - id: pbi-design
+    title: Dashboard design
+    topic: pbi-design
+    minutes: 10
+    body: |
+      * Put the most important number top-left; people read in that order.
+      * 3–5 KPI cards, then the trend, then the breakdown. One page answers one question.
+      * Show comparisons: versus last year, versus target. A number alone has no meaning.
+      * Use colour sparingly to highlight what needs attention, not to decorate.
+      * Add slicers for the filters people actually use (date, region, category), and sync them across pages.
+questions:
+  - id: pbi-q1
+    topic: pbi-model
+    difficulty: 1
+    prompt: In a star schema, the table of sales transactions is a
+    choices: ["Dimension table", "Fact table", "Date table", "Bridge table"]
+    answer: 1
+    explanation: Facts hold events and their numeric values; dimensions describe them.
+  - id: pbi-q2
+    topic: pbi-model
+    difficulty: 2
+    prompt: Why mark a table as the date table?
+    choices: ["It looks nicer", "Time-intelligence functions rely on a complete, marked date table", "It is required to load data", "To hide it"]
+    answer: 1
+    explanation: Functions like SAMEPERIODLASTYEAR need a continuous date table.
+  - id: pbi-q3
+    topic: pbi-model
+    difficulty: 3
+    prompt: What is the usual risk of setting every relationship to bi-directional?
+    choices: ["Nothing", "Ambiguous filter paths and slower, harder-to-predict results", "Data loss", "Refresh fails"]
+    answer: 1
+    explanation: Single-direction filtering from dimensions to facts keeps results predictable.
+  - id: pbi-q4
+    topic: pbi-powerquery
+    difficulty: 2
+    prompt: Twelve month columns (Jan…Dec) should usually be
+    choices: ["Kept as is", "Unpivoted into Month and Value columns", "Deleted", "Merged into one text column"]
+    answer: 1
+    explanation: Long format lets one measure work across all months.
+  - id: pbi-q5
+    topic: pbi-powerquery
+    difficulty: 3
+    prompt: What is query folding?
+    choices: ["Compressing the file", "Pushing Power Query steps back to the source as a native query", "Hiding steps", "Merging queries"]
+    answer: 1
+    explanation: Folded steps run in the source system, which is faster.
+  - id: pbi-q6
+    topic: pbi-dax
+    difficulty: 2
+    prompt: Which function changes the filter context of a calculation?
+    choices: ["SUM", "CALCULATE", "RELATED", "FORMAT"]
+    answer: 1
+    explanation: CALCULATE evaluates an expression under modified filters.
+  - id: pbi-q7
+    topic: pbi-dax
+    difficulty: 1
+    prompt: Why use DIVIDE(a, b) instead of a / b?
+    choices: ["It is faster", "It handles division by zero safely", "It rounds", "It is required"]
+    answer: 1
+    explanation: DIVIDE returns blank (or an alternative) when the denominator is zero.
+  - id: pbi-q8
+    topic: pbi-dax
+    difficulty: 3
+    prompt: Total revenue that should respond to slicers is best built as
+    choices: ["A calculated column", "A measure", "A new table", "A Power Query step"]
+    answer: 1
+    explanation: Measures evaluate in each visual's filter context.
+  - id: pbi-q9
+    topic: pbi-design
+    difficulty: 1
+    prompt: Where should the most important KPI go?
+    choices: ["Bottom right", "Top left", "On a hidden page", "In a tooltip"]
+    answer: 1
+    explanation: Readers scan from the top left.
+  - id: pbi-q10
+    topic: pbi-design
+    difficulty: 2
+    prompt: A KPI card shows "Revenue 4.2M". What makes it more useful?
+    choices: ["A bigger font", "A comparison with last year or target", "More colours", "3D effects"]
+    answer: 1
+    explanation: Comparison gives the number meaning.

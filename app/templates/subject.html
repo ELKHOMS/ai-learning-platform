@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import pct with context %}{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><h1 class="h4 mb-0">{{ s.title }}</h1><div class="small-muted">{{ s.description }}</div></div>
+  <div class="d-flex gap-2"><a class="btn btn-primary" href="/quiz/start?subject={{ s.id }}">Adaptive quiz</a>
+  {% if cert == 'earned' %}<a class="btn btn-success" href="/certificates">Certificate earned</a>{% elif cert == 'ready' %}<a class="btn btn-outline-success" href="/quiz/start?subject={{ s.id }}&mode=exam">Take the certificate exam</a>{% endif %}</div>
+</div>
+<div class="row g-3"><div class="col-lg-8"><div class="card"><ul class="list-group list-group-flush">
+{% for l in s.lessons %}<li class="list-group-item d-flex justify-content-between align-items-center py-3">
+  <div><span class="me-2">{% if l.id in done %}✅{% else %}<span class="text-muted">{{ loop.index }}.</span>{% endif %}</span><a href="/lessons/{{ l.id }}">{{ l.title }}</a><div class="small-muted ms-4">{{ l.minutes }} min</div></div>
+  <a class="btn btn-sm btn-outline-secondary" href="/quiz/start?subject={{ s.id }}&topic={{ l.topic }}">Practise</a></li>{% endfor %}
+</ul></div></div>
+<div class="col-lg-4"><div class="card p-3 mb-3"><h2 class="h6">Your mastery</h2>
+  {% for t in s.topics %}{% set st = stats[t] %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{{ st.title }}</span><span class="{% if st.weak %}text-danger{% endif %}">{% if st.answered %}{{ st.correct }}/{{ st.answered }}{% else %}not tried{% endif %}</span></div>
+  <div class="progress" role="progressbar" aria-label="Mastery of {{ st.title }}"><div class="progress-bar {% if st.weak %}bg-danger{% endif %}" style="width: {{ (st.mastery*100)|round|int }}%"></div></div></div>{% endfor %}
+  <div class="small-muted">Mastery is the estimated chance of answering a medium question right.</div></div>
+  {% if s.assignments %}<div class="card p-3"><h2 class="h6">Assignments</h2>{% for a in s.assignments %}<div class="small py-1">{% if a.id in passed %}✅ {% endif %}<a href="/assignments/{{ a.id }}">{{ a.title }}</a></div>{% endfor %}</div>{% endif %}
+</div></div>
+{% endblock %}

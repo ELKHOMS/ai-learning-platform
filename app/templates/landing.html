@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero p-5 mb-4">
+  <h1 class="display-6 fw-bold">Learn data skills that stick.</h1>
+  <p class="lead mb-4">Structured paths in Python, SQL, statistics, pandas, machine learning, Power BI and software development. Quizzes adapt to you, mistakes come back for review right before you'd forget them, and a weekly plan fits your schedule.</p>
+  <a class="btn btn-light btn-lg" href="/register">Create a free account</a>
+</section>
+<div class="row g-3">
+  {% for path in cat.paths.values() %}<div class="col-md-4"><div class="card h-100 p-4"><h2 class="h5">{{ path.title }}</h2><p class="text-muted">{{ path.description }}</p>
+  <div class="small-muted">{% for sid in path.subject_ids %}{{ cat.subjects[sid].title }}{% if not loop.last %} → {% endif %}{% endfor %}</div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mt-1">
+  {% for t, d in [("Adaptive quizzes", "Each question is picked so you get about 70% right: hard enough to learn, easy enough to keep going."), ("Spaced repetition", "Wrong answers return on a schedule (SM-2) until you remember them."), ("Weak-topic detection", "Your accuracy per topic points you to what to study next."), ("Auto-graded SQL", "Write real queries against a sample shop database and get instant feedback.")] %}
+  <div class="col-md-3"><div class="card h-100 p-3"><h3 class="h6">{{ t }}</h3><p class="small-muted mb-0">{{ d }}</p></div></div>{% endfor %}
+</div>
+{% endblock %}

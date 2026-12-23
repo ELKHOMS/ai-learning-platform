@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="h4 mb-3">Assignments</h1><p class="text-muted">Write a real query against a small sample shop database. It's graded instantly by comparing your result with the expected one.</p>
+<div class="row g-3">{% for a in cat.assignments.values() %}<div class="col-md-4"><div class="card p-3 h-100"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ a.title }}</span>{% if a.id in passed %}<span class="badge text-bg-success">Passed</span>{% endif %}</div><div class="small-muted mb-2">{{ cat.subjects[a.subject_id].title }} · {{ cat.topic_title(a.topic) }}</div><p class="small">{{ a.task }}</p><a class="btn btn-sm btn-outline-primary mt-auto align-self-start" href="/assignments/{{ a.id }}">Open</a></div></div>{% endfor %}</div>
+{% endblock %}

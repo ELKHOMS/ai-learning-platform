@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<div class="mx-auto" style="max-width:720px"><div class="card p-4">
+  <div class="h5 {% if fb.correct %}text-success{% else %}text-danger{% endif %}" role="status">{% if fb.correct %}Correct!{% else %}Not quite.{% endif %}</div>
+  <p class="fw-semibold">{{ fb.question.prompt_html|safe }}</p>
+  {% for c in fb.question.choices %}<div class="choice {% if loop.index0 == fb.question.answer %}right{% elif loop.index0 == fb.chosen %}wrong{% endif %}">{{ c }}{% if loop.index0 == fb.question.answer %} <span class="badge text-bg-success">answer</span>{% elif loop.index0 == fb.chosen %} <span class="badge text-bg-danger">your pick</span>{% endif %}</div>{% endfor %}
+  <div class="alert alert-light border mt-2 mb-3"><b>Why:</b> {{ fb.question.explanation }}</div>
+  {% if not fb.correct %}<p class="small-muted">This question is now in your review deck and comes back tomorrow.</p>{% endif %}
+  {% if fb.certificate_code %}<div class="alert alert-success">You passed and earned the certificate!</div>{% endif %}
+  <div class="d-flex justify-content-between"><a class="btn btn-link" href="/lessons/{{ cat.topic_lessons[fb.question.topic][0].id }}">Re-read the lesson</a><a class="btn btn-primary" href="{{ next_url }}" autofocus>{% if fb.finished %}See results{% else %}Next{% endif %}</a></div>
+</div></div>
+{% endblock %}

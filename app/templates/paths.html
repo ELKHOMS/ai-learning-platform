@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import bar, pct, csrf with context %}{% block content %}
+<h1 class="h4 mb-3">Learning paths</h1>
+<div class="row g-3 mb-4">{% for p in cat.paths.values() %}<div class="col-md-4"><div class="card p-4 h-100 {% if p.id == user.path_id %}border border-2 border-primary{% endif %}">
+  <h2 class="h5">{{ p.title }}</h2><p class="text-muted small">{{ p.description }}</p>
+  <ol class="small">{% for sid in p.subject_ids %}<li><a href="/subjects/{{ sid }}">{{ cat.subjects[sid].title }}</a> <span class="text-muted">{{ pct(subject_pct[sid]) }}</span></li>{% endfor %}</ol>
+  {% if p.id == user.path_id %}<span class="badge text-bg-primary align-self-start">Your path</span>{% else %}<form method="post" action="/paths/{{ p.id }}">{{ csrf() }}<button class="btn btn-sm btn-outline-primary">Follow this path</button></form>{% endif %}
+</div></div>{% endfor %}</div>
+<h2 class="h5 mb-3">All subjects</h2>
+<div class="row g-3">{% for s in cat.subjects.values() %}<div class="col-md-6 col-lg-4"><a class="card p-3 h-100 text-reset text-decoration-none" href="/subjects/{{ s.id }}"><div class="fw-semibold">{{ s.title }}</div><div class="small-muted mb-2">{{ s.description }}</div>{{ bar(subject_pct[s.id], s.title) }}<div class="small-muted mt-1">{{ s.lessons|length }} lessons · {{ s.questions|length }} questions · {{ s.minutes }} min</div></a></div>{% endfor %}</div>
+{% endblock %}

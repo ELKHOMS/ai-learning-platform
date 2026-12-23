@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<h1 class="h4">Study assistant</h1>
+<p class="small-muted">{% if ai %}Answers come from Claude, grounded in the course lessons; questions about your progress are answered from your own data.{% else %}Answers come from the course lessons and your own progress. Nothing leaves this server.{% endif %}</p>
+<form method="post" class="mb-3" style="max-width:720px">{{ csrf() }}<div class="input-group"><input class="form-control" name="q" value="{{ q }}" maxlength="500" aria-label="Your question" placeholder="e.g. What's the difference between WHERE and HAVING?" autofocus><button class="btn btn-primary">Ask</button></div>
+<div class="small mt-2">Try: {% for s in ["What should I study next?", "What are my weak topics?", "When should I use a LEFT JOIN?", "How do I avoid overfitting?"] %}<button class="btn btn-sm btn-light me-1 mb-1" name="q" value="{{ s }}">{{ s }}</button>{% endfor %}</div></form>
+{% if reply %}<div class="card p-4" style="max-width:720px" role="status"><div class="lesson-body">{{ reply.html|safe }}</div>
+{% if reply.links %}<div class="mt-2">{% for label, url in reply.links %}<a class="btn btn-sm btn-outline-primary me-1 mb-1" href="{{ url }}">{{ label }}</a>{% endfor %}</div>{% endif %}
+<div class="small-muted mt-2">{% if reply.engine == 'claude' %}Answered by Claude from the course lessons. Check important details in the lesson.{% else %}Answered from the course material.{% endif %}</div></div>{% endif %}
+{% endblock %}

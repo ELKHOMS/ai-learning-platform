@@ -1,0 +1,2 @@
+# Optional: the Claude-powered tutor (AI_TUTOR=1)
+anthropic>=2.0

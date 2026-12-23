@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import pct with context %}{% block content %}
+<h1 class="h4 mb-3">Learning analytics</h1>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Lessons completed</div><div class="value">{{ done }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Questions answered</div><div class="value">{{ topics|sum(attribute='answered') }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Day streak</div><div class="value">{{ streak }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Time studied (estimate)</div><div class="value">{{ minutes }} min</div></div></div>
+</div>
+<div class="row g-3">
+<div class="col-lg-5"><div class="card p-3 h-100"><h2 class="h6">Activity, last 4 weeks</h2><div class="heat" role="img" aria-label="Daily activity for the last 28 days">{% for d, n in heat %}<span title="{{ d.strftime('%d %b') }}: {{ n }} actions" style="{% if n %}background: rgba(79,70,229,{{ 0.25 + 0.75 * n / max_heat }}){% endif %}"></span>{% endfor %}</div><div class="small-muted mt-2">Each square is a day; darker means more lessons and answers.</div>
+<h2 class="h6 mt-4">Accuracy by subject</h2>{% for sid, s in cat.subjects.items() %}{% set acc = subject_acc.get(sid) %}<div class="d-flex justify-content-between small py-1 border-bottom"><span>{{ s.title }}</span><span>{% if acc %}{{ pct(acc[1]/acc[0]) }} of {{ acc[0] }}{% else %}–{% endif %}</span></div>{% endfor %}</div></div>
+<div class="col-lg-7"><div class="card p-3 h-100"><h2 class="h6">Mastery by topic</h2><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Topic</th><th>Answers</th><th>Accuracy</th><th style="width:35%">Mastery</th></tr></thead><tbody>
+{% for t in topics|sort(attribute='mastery') if t.answered %}<tr><td>{{ t.title }} <span class="small-muted">{{ cat.subjects[t.subject_id].title }}</span>{% if t.weak %} <span class="badge text-bg-danger">weak</span>{% endif %}</td><td>{{ t.answered }}</td><td>{{ pct(t.accuracy) }}</td><td><div class="progress"><div class="progress-bar {% if t.weak %}bg-danger{% endif %}" style="width: {{ (t.mastery*100)|round|int }}%"></div></div></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Answer a few quiz questions to see your mastery.</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="col-12"><div class="card p-3"><h2 class="h6">Recent quizzes</h2><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Finished</th><th>Subject</th><th>Type</th><th>Score</th></tr></thead><tbody>
+{% for a in attempts %}<tr><td>{{ a.finished_at.strftime('%d %b %H:%M') }}</td><td>{{ cat.subjects[a.subject_id].title }}</td><td>{{ a.mode }}{% if a.topic %} · {{ cat.topic_title(a.topic) }}{% endif %}</td><td>{{ pct(a.score) }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted">No finished quizzes yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<div class="card p-4 mx-auto" style="max-width:440px"><h1 class="h4">Sign in</h1>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+<form method="post">{{ csrf() }}<input type="hidden" name="next" value="{{ next }}">
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="{{ email }}" required autocomplete="email"></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" required autocomplete="current-password"></div>
+  <button class="btn btn-primary w-100">Sign in</button>
+</form><p class="small-muted mt-3 mb-0">New here? <a href="/register">Create an account</a></p></div>
+{% endblock %}

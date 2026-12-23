@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<div class="card p-4 mx-auto text-center" style="max-width:560px">{% if cert %}<h1 class="h4 text-success">Valid certificate</h1><p class="mb-1"><b>{{ cert.user.name }}</b> completed <b>{{ subject.title if subject else cert.subject_id }}</b></p><p class="small-muted">Issued {{ cert.issued_at.strftime('%d %B %Y') }} · exam score {{ (cert.score*100)|round|int }}% · ID {{ cert.code }}</p>
+{% else %}<h1 class="h4">No certificate found</h1><p class="text-muted">Check the ID and try again.</p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+id: software-dev
+title: Software Development
+description: Version control, testing and habits that make code last.
+lessons:
+  - id: sd-git
+    title: Git and GitHub workflow
+    topic: sd-git
+    minutes: 12
+    body: |
+      ```bash
+      git switch -c feature/login     # new branch
+      git add -p                      # stage changes piece by piece
+      git commit -m "Add login form validation"
+      git push -u origin feature/login
+      ```
+
+      * Commit small, related changes with a message that says **why**, not just what.
+      * Work on branches and merge through pull requests, so someone (or CI) reviews before `main` changes.
+      * Never commit secrets. Put them in environment variables and keep `.env` in `.gitignore`.
+        A secret pushed once must be rotated, even if you delete the commit.
+  - id: sd-testing
+    title: Automated testing
+    topic: sd-testing
+    minutes: 12
+    body: |
+      ```python
+      def test_discount_rejects_rate_above_one():
+          with pytest.raises(ValueError):
+              discount(100, 1.5)
+      ```
+
+      * **Unit tests** check one function in isolation; they are fast and pinpoint failures.
+      * **Integration tests** check parts working together (API + database).
+      * Test edge cases: empty inputs, zero, negative numbers, boundaries, invalid types.
+      * A test should fail for exactly one reason and have a name that says what broke.
+
+      Run tests in **CI** on every push so a broken change is caught before it merges.
+  - id: sd-clean
+    title: Readable code
+    topic: sd-clean
+    minutes: 10
+    body: |
+      * Names should say what a thing is: `overdue_invoices`, not `lst2`.
+      * Functions do one thing; if you need "and" to describe it, split it.
+      * Avoid magic numbers: `MAX_CREDITS = 18` instead of a bare `18`.
+      * Remove duplication once the same logic appears a third time.
+      * Comments explain **why** a choice was made; the code shows what it does.
+      * Use a formatter and a linter (e.g. ruff) so style is automatic, not a review topic.
+  - id: sd-apis
+    title: HTTP APIs
+    topic: sd-apis
+    minutes: 12
+    body: |
+      REST APIs expose **resources** at URLs and use HTTP methods for actions:
+      `GET /orders` lists, `POST /orders` creates, `GET /orders/42` reads, `PATCH` updates, `DELETE` removes.
+
+      Status codes tell the client what happened: `200` OK, `201` created, `400` bad input,
+      `401` not signed in, `403` signed in but not allowed, `404` not found, `422` validation failed, `500` server error.
+
+      Validate every input on the server, return clear error messages, paginate long lists, and never trust
+      an id from the client without checking that the user may access that record.
+questions:
+  - id: sd-q1
+    topic: sd-git
+    difficulty: 1
+    prompt: An API key was pushed to GitHub and then deleted in the next commit. What now?
+    choices: ["Nothing, it's deleted", "Rotate (revoke and replace) the key", "Make the repo private only", "Rename the file"]
+    answer: 1
+    explanation: The key stays in history and may already be copied; revoke it.
+  - id: sd-q2
+    topic: sd-git
+    difficulty: 2
+    prompt: Which commit message is most useful?
+    choices: ['"fix"', '"changes"', '"Fix rounding of VAT in invoice totals"', '"update file"']
+    answer: 2
+    explanation: Good messages say what changed and why.
+  - id: sd-q3
+    topic: sd-testing
+    difficulty: 1
+    prompt: A unit test checks
+    choices: ["The whole system end to end", "One small piece of code in isolation", "Only the UI", "Performance"]
+    answer: 1
+    explanation: Unit tests are small and isolated.
+  - id: sd-q4
+    topic: sd-testing
+    difficulty: 2
+    prompt: Which is an edge case for a function that averages a list?
+    choices: ["[1, 2, 3]", "An empty list", "[10, 20]", "[5, 5, 5]"]
+    answer: 1
+    explanation: Empty input would divide by zero.
+  - id: sd-q5
+    topic: sd-testing
+    difficulty: 3
+    prompt: What is the main point of running tests in CI?
+    choices: ["Faster laptops", "Every change is checked automatically before it merges", "Fewer tests are needed", "Code runs faster"]
+    answer: 1
+    explanation: CI catches breakage early and consistently.
+  - id: sd-q6
+    topic: sd-clean
+    difficulty: 1
+    prompt: Which name is best for a list of unpaid invoices older than 30 days?
+    choices: ["data", "x", "overdue_invoices", "list1"]
+    answer: 2
+    explanation: Names should describe the content.
+  - id: sd-q7
+    topic: sd-clean
+    difficulty: 2
+    prompt: What should a code comment mainly explain?
+    choices: ["What each line does", "Why a decision was made", "Who wrote it", "The date"]
+    answer: 1
+    explanation: The code shows what; comments explain why.
+  - id: sd-q8
+    topic: sd-apis
+    difficulty: 1
+    prompt: Which status code means "signed in, but not allowed"?
+    choices: ["401", "403", "404", "500"]
+    answer: 1
+    explanation: 401 means not authenticated; 403 means authenticated but forbidden.
+  - id: sd-q9
+    topic: sd-apis
+    difficulty: 2
+    prompt: Which method creates a new resource?
+    choices: ["GET", "POST", "DELETE", "HEAD"]
+    answer: 1
+    explanation: POST creates; GET reads.
+  - id: sd-q10
+    topic: sd-apis
+    difficulty: 3
+    prompt: GET /invoices/57 returns another user's invoice. What is missing?
+    choices: ["Pagination", "An ownership check on the server", "Caching", "HTTPS"]
+    answer: 1
+    explanation: Always check that the current user may access the requested record.

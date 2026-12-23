@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-3"><div><h1 class="h4 mb-0">This week's plan</h1><div class="small-muted">{{ user.daily_minutes }} minutes a day · change it in <a href="/settings">Settings</a></div></div></div>
+<div class="row g-3">{% for d in plan %}<div class="col-md-6 col-xl-3"><div class="card p-3 h-100 {% if loop.first %}border border-2 border-primary{% endif %}">
+  <div class="d-flex justify-content-between"><span class="fw-semibold">{% if loop.first %}Today{% else %}{{ d.day.strftime('%A') }}{% endif %}</span><span class="small-muted">{{ d.minutes }} min</span></div><div class="small-muted mb-2">{{ d.day.strftime('%d %b') }}</div>
+  {% for i in d.items %}<div class="small py-1 border-top"><span class="badge text-bg-light me-1">{{ i.kind }}</span><a href="{{ i.url }}">{{ i.title }}</a> <span class="text-muted">{{ i.minutes }}m</span></div>{% else %}<div class="small-muted">Rest day</div>{% endfor %}
+</div></div>{% endfor %}</div>
+<p class="small-muted mt-3">Order of priority each day: reviews that are due, practice on a weak topic every other day, then the next lessons in your path.</p>
+{% endblock %}

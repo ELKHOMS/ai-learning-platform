@@ -1,0 +1,128 @@
+id: statistics
+title: Statistics
+description: Describe data honestly and tell signal from noise.
+lessons:
+  - id: st-describe
+    title: Centre and spread
+    topic: st-descriptive
+    minutes: 10
+    body: |
+      * **Mean**: the sum divided by the count. Sensitive to outliers: one very large order moves it.
+      * **Median**: the middle value once sorted. Robust to outliers; prefer it for salaries and prices.
+      * **Mode**: the most frequent value; useful for categories.
+      * **Standard deviation**: the typical distance from the mean.
+      * **IQR** (Q3 − Q1): the spread of the middle half. Values beyond 1.5 × IQR from the quartiles are often flagged as outliers.
+
+      Always report a centre **with** a spread. "Average delivery is 3 days" means little if half the orders take a day and the rest a week.
+  - id: st-distributions
+    title: Distributions and the normal curve
+    topic: st-distributions
+    minutes: 12
+    body: |
+      A distribution describes how often each value occurs. Plot it before summarising it.
+
+      The **normal** distribution is symmetric; about 68% of values fall within 1 standard deviation of the
+      mean and about 95% within 2. Many real measures are **skewed** instead: incomes, order sizes and views
+      have a long right tail, where the mean sits above the median.
+
+      A **z-score** says how many standard deviations a value is from the mean: `z = (x − mean) / sd`.
+
+      The **central limit theorem**: averages of large samples are approximately normal even when the data is not.
+      That is why confidence intervals for a mean work so widely.
+  - id: st-sampling
+    title: Samples, confidence intervals and p-values
+    topic: st-inference
+    minutes: 14
+    body: |
+      We usually see a **sample**, not the whole population. Estimates from samples vary, so we report uncertainty.
+
+      A **95% confidence interval** comes from a method that captures the true value in 95% of repeated samples.
+      Wider intervals mean less certainty; larger samples narrow them (by the square root of n).
+
+      A **p-value** is the probability of a result at least this extreme **if there were no real effect**.
+      It is not the probability that the hypothesis is true. A small p-value with a tiny effect can be
+      unimportant; always report the effect size too.
+  - id: st-correlation
+    title: Correlation, causation and A/B tests
+    topic: st-relationships
+    minutes: 12
+    body: |
+      **Correlation** (−1 to 1) measures how closely two variables move together in a straight line.
+      It says nothing about cause: ice cream sales and drownings both rise in summer.
+
+      To learn **cause**, run an experiment. In an **A/B test**, users are split at random between versions,
+      so the only systematic difference between groups is the change itself.
+
+      Decide the success metric and sample size **before** starting, and don't stop the test the moment it looks good:
+      checking repeatedly and stopping early inflates false positives.
+questions:
+  - id: st-q1
+    topic: st-descriptive
+    difficulty: 1
+    prompt: Which is more robust to a few huge values?
+    choices: ["Mean", "Median", "Maximum", "Sum"]
+    answer: 1
+    explanation: The median depends only on the middle of the sorted data.
+  - id: st-q2
+    topic: st-descriptive
+    difficulty: 2
+    prompt: Q1 = 20 and Q3 = 40. Above which value is a point usually flagged as an outlier?
+    choices: ["40", "50", "70", "60"]
+    answer: 2
+    explanation: IQR = 20, and Q3 + 1.5 × 20 = 70.
+  - id: st-q3
+    topic: st-distributions
+    difficulty: 1
+    prompt: For a right-skewed distribution, how do mean and median usually compare?
+    choices: ["Mean < median", "Mean > median", "They are equal", "No relation"]
+    answer: 1
+    explanation: The long right tail pulls the mean up.
+  - id: st-q4
+    topic: st-distributions
+    difficulty: 2
+    prompt: Mean 50, standard deviation 5. What is the z-score of 60?
+    choices: ["1", "2", "10", "0.5"]
+    answer: 1
+    explanation: (60 − 50) / 5 = 2.
+  - id: st-q5
+    topic: st-distributions
+    difficulty: 2
+    prompt: In a normal distribution, roughly what share lies within 2 standard deviations of the mean?
+    choices: ["50%", "68%", "95%", "99.9%"]
+    answer: 2
+    explanation: About 68% within 1 sd, 95% within 2, 99.7% within 3.
+  - id: st-q6
+    topic: st-inference
+    difficulty: 2
+    prompt: To halve the width of a confidence interval, the sample size must grow about
+    choices: ["2 times", "4 times", "10 times", "It cannot be done"]
+    answer: 1
+    explanation: Width shrinks with the square root of n.
+  - id: st-q7
+    topic: st-inference
+    difficulty: 3
+    prompt: A p-value of 0.03 means
+    choices: ["There is a 3% chance the null hypothesis is true", "If there were no effect, a result this extreme would occur 3% of the time", "The effect is large", "97% of users prefer B"]
+    answer: 1
+    explanation: The p-value is computed assuming no effect; it is not the probability that a hypothesis is true.
+  - id: st-q8
+    topic: st-relationships
+    difficulty: 1
+    prompt: Two variables have a correlation of 0.9. What can you conclude?
+    choices: ["One causes the other", "They move together strongly in a straight line", "They are identical", "Nothing at all"]
+    answer: 1
+    explanation: Correlation measures association, not cause.
+  - id: st-q9
+    topic: st-relationships
+    difficulty: 2
+    prompt: Why are users assigned at random in an A/B test?
+    choices: ["It is cheaper", "So the groups differ only by the change being tested", "To get more users", "It is required by law"]
+    answer: 1
+    explanation: Randomisation balances everything else between groups on average.
+  - id: st-q10
+    topic: st-relationships
+    difficulty: 3
+    prompt: You check an A/B test every hour and stop when p < 0.05. What happens?
+    choices: ["Nothing, it's fine", "The false-positive rate rises above 5%", "The test becomes more accurate", "The p-value cannot be computed"]
+    answer: 1
+    explanation: Repeated peeking gives chance many opportunities to cross the threshold.

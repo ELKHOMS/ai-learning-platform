@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<div class="card p-4 mx-auto" style="max-width:520px"><h1 class="h4">Create your account</h1>
+{% if errors %}<div class="alert alert-danger" role="alert"><ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" novalidate>{{ csrf() }}
+  <div class="mb-3"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" value="{{ form.name or '' }}" required autocomplete="name"></div>
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" value="{{ form.email or '' }}" required autocomplete="email"></div>
+  <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" id="password" name="password" type="password" required autocomplete="new-password" aria-describedby="pwhelp"><div id="pwhelp" class="form-text">At least 10 characters, mixing letters with numbers or symbols.</div></div>
+  <div class="mb-3"><label class="form-label" for="path_id">Learning path</label><select class="form-select" id="path_id" name="path_id">{% for p in cat.paths.values() %}<option value="{{ p.id }}" {% if form.path_id == p.id %}selected{% endif %}>{{ p.title }}</option>{% endfor %}</select></div>
+  <button class="btn btn-primary w-100">Create account</button>
+</form><p class="small-muted mt-3 mb-0">Already have one? <a href="/login">Sign in</a></p></div>
+{% endblock %}

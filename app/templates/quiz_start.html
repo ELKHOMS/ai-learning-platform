@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<div class="card p-4 mx-auto" style="max-width:560px">
+{% if mode == 'exam' %}<h1 class="h4">{{ s.title }} certificate exam</h1>
+  {% if locked %}<p class="text-muted">Finish every lesson of {{ s.title }} first, then come back for the exam.</p><a class="btn btn-primary" href="/subjects/{{ s.id }}">Go to lessons</a>
+  {% else %}<p>10 questions spread across every topic. Score 80% or more to earn the certificate. The exam doesn't adapt, so every attempt is comparable.</p>{% endif %}
+{% elif topic %}<h1 class="h4">Practise: {{ cat.topic_title(topic) }}</h1><p>Five questions on this topic, picked to match your level.</p>
+{% else %}<h1 class="h4">{{ s.title }}: adaptive quiz</h1><p>Eight questions. Each one is chosen so you'd get it right about 70% of the time, based on your answers so far.</p>{% endif %}
+{% if not locked %}<form method="post" action="/quiz/start">{{ csrf() }}<input type="hidden" name="subject" value="{{ s.id }}"><input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="topic" value="{{ topic or '' }}"><button class="btn btn-primary">Start</button> <a class="btn btn-link" href="/subjects/{{ s.id }}">Cancel</a></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf with context %}{% block content %}
+<h1 class="h4">{{ a.title }}</h1><p>{{ a.task }}</p>
+<div class="row g-3"><div class="col-lg-8"><form method="post" class="card p-3">{{ csrf() }}
+  <label class="form-label fw-semibold" for="query">Your SQL (SQLite)</label>
+  <textarea class="form-control font-monospace" id="query" name="query" rows="10" spellcheck="false">{{ query }}</textarea>
+  <button class="btn btn-primary mt-2 align-self-start">Run and check</button></form>
+  {% if result %}<div class="alert {% if result.passed %}alert-success{% else %}alert-warning{% endif %} mt-3" role="status">{{ result.feedback }}</div>
+  {% if result.columns %}<div class="card"><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr>{% for c in result.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for r in result.rows[:20] %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% if result.rows|length > 20 %}<div class="small-muted p-2">Showing 20 of {{ result.rows|length }} rows.</div>{% endif %}</div>{% endif %}
+  {% elif last %}<div class="alert alert-light border mt-3">Last attempt: {{ last.feedback }}</div>{% endif %}
+</div>
+<div class="col-lg-4"><div class="card p-3"><h2 class="h6">Tables</h2>{% for t, cols in schema.items() %}<div class="small mb-1"><code>{{ t }}</code>: {{ cols }}</div>{% endfor %}
+<div class="small-muted mt-2">Only SELECT queries run. The sample data is synthetic.</div></div></div></div>
+{% endblock %}

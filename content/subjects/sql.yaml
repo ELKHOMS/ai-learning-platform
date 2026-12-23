@@ -1,0 +1,187 @@
+id: sql
+title: SQL
+description: Ask questions of data stored in relational databases.
+lessons:
+  - id: sql-select
+    title: SELECT, WHERE and ORDER BY
+    topic: sql-select
+    minutes: 10
+    body: |
+      A query reads rows from a table and returns a new table.
+
+      ```sql
+      SELECT product, price
+      FROM products
+      WHERE category = 'Grocery' AND price < 100
+      ORDER BY price DESC
+      LIMIT 5;
+      ```
+
+      * `WHERE` filters rows **before** anything is grouped.
+      * Text comparisons use single quotes. `LIKE 'Rice%'` matches text starting with "Rice".
+      * `NULL` means "unknown": test it with `IS NULL`, never `= NULL`.
+      * `ORDER BY` sorts the result; without it, the database may return rows in any order.
+
+      SQL is declarative: you describe the result, and the database decides how to fetch it.
+  - id: sql-aggregate
+    title: GROUP BY and aggregates
+    topic: sql-aggregate
+    minutes: 12
+    body: |
+      Aggregates summarise many rows into one value: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
+
+      ```sql
+      SELECT category, COUNT(*) AS products, ROUND(AVG(price), 2) AS avg_price
+      FROM products
+      GROUP BY category
+      HAVING COUNT(*) >= 3
+      ORDER BY products DESC;
+      ```
+
+      * Every selected column must either be in `GROUP BY` or be inside an aggregate.
+      * `HAVING` filters **groups**, after aggregation. `WHERE` filters rows before it.
+      * `COUNT(*)` counts rows; `COUNT(column)` skips NULLs; `COUNT(DISTINCT customer_id)` counts unique values.
+
+      Order of evaluation: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.
+  - id: sql-joins
+    title: Joining tables
+    topic: sql-joins
+    minutes: 14
+    body: |
+      Data is split across tables to avoid repeating it; joins put it back together.
+
+      ```sql
+      SELECT o.order_id, c.name, o.total
+      FROM orders AS o
+      JOIN customers AS c ON c.customer_id = o.customer_id;
+      ```
+
+      * `INNER JOIN` (or just `JOIN`) keeps only rows that match on both sides.
+      * `LEFT JOIN` keeps every row from the left table; unmatched right-side columns become NULL.
+        Use it to find customers **without** orders: `... LEFT JOIN orders o ... WHERE o.order_id IS NULL`.
+      * Joining on a column that is not unique multiplies rows. Check row counts before and after a join.
+  - id: sql-windows
+    title: CTEs and window functions
+    topic: sql-windows
+    minutes: 15
+    body: |
+      A **CTE** (`WITH`) names a sub-result so a long query reads top to bottom:
+
+      ```sql
+      WITH monthly AS (
+        SELECT strftime('%Y-%m', order_date) AS month, SUM(total) AS revenue
+        FROM orders GROUP BY month
+      )
+      SELECT month, revenue,
+             revenue - LAG(revenue) OVER (ORDER BY month) AS change,
+             SUM(revenue) OVER (ORDER BY month) AS running_total
+      FROM monthly;
+      ```
+
+      **Window functions** compute across related rows without collapsing them:
+      `ROW_NUMBER()`, `RANK()`, `LAG()`, `LEAD()`, `SUM() OVER (...)`.
+      `PARTITION BY` restarts the calculation for each group, e.g. the top product **per** category:
+      `ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC)`.
+questions:
+  - id: sql-q1
+    topic: sql-select
+    difficulty: 1
+    prompt: How do you find rows where `email` has no value?
+    choices: ["WHERE email = NULL", "WHERE email IS NULL", "WHERE email == ''", "WHERE NOT email"]
+    answer: 1
+    explanation: NULL is not equal to anything, not even NULL. Use `IS NULL`.
+  - id: sql-q2
+    topic: sql-select
+    difficulty: 2
+    prompt: Without ORDER BY, in what order are rows returned?
+    choices: ["Insertion order", "Primary key order", "No guaranteed order", "Alphabetical"]
+    answer: 2
+    explanation: SQL makes no promise about row order unless you ask for one.
+  - id: sql-q3
+    topic: sql-aggregate
+    difficulty: 2
+    prompt: You need categories whose average price is above 50. Where does the condition go?
+    choices: ["WHERE AVG(price) > 50", "HAVING AVG(price) > 50", "ORDER BY", "GROUP BY AVG(price) > 50"]
+    answer: 1
+    explanation: Conditions on aggregates go in HAVING, which runs after grouping.
+  - id: sql-q4
+    topic: sql-aggregate
+    difficulty: 2
+    prompt: A column has 10 rows, 3 of them NULL. What does `COUNT(column)` return?
+    choices: ["10", "7", "3", "NULL"]
+    answer: 1
+    explanation: COUNT(column) skips NULLs; COUNT(*) would return 10.
+  - id: sql-q5
+    topic: sql-aggregate
+    difficulty: 3
+    prompt: Which runs first?
+    choices: ["SELECT", "HAVING", "WHERE", "ORDER BY"]
+    answer: 2
+    explanation: FROM, then WHERE, then GROUP BY, HAVING, SELECT, ORDER BY.
+  - id: sql-q6
+    topic: sql-joins
+    difficulty: 2
+    prompt: Which join lists every customer, including those with no orders?
+    choices: ["INNER JOIN orders", "customers LEFT JOIN orders", "orders LEFT JOIN customers", "CROSS JOIN"]
+    answer: 1
+    explanation: A LEFT JOIN keeps every row of the left table (customers).
+  - id: sql-q7
+    topic: sql-joins
+    difficulty: 3
+    prompt: After joining orders to a table, the order count tripled. What is the likely cause?
+    choices: ["A bug in the database", "The join key is not unique in the other table", "ORDER BY is missing", "NULLs in the data"]
+    answer: 1
+    explanation: Duplicate keys on one side repeat each matching row.
+  - id: sql-q8
+    topic: sql-windows
+    difficulty: 2
+    prompt: Which function gives the previous row's value?
+    choices: ["LEAD", "LAG", "FIRST", "PREV"]
+    answer: 1
+    explanation: LAG looks back, LEAD looks forward.
+  - id: sql-q9
+    topic: sql-windows
+    difficulty: 3
+    prompt: What does `PARTITION BY category` do inside OVER()?
+    choices: ["Filters categories", "Restarts the window calculation per category", "Groups and collapses rows", "Sorts by category"]
+    answer: 1
+    explanation: Window functions keep every row; PARTITION BY restarts the calculation per group.
+  - id: sql-q10
+    topic: sql-windows
+    difficulty: 1
+    prompt: What is a CTE?
+    choices: ["A type of index", "A named sub-query introduced with WITH", "A stored procedure", "A join type"]
+    answer: 1
+    explanation: A Common Table Expression names an intermediate result.
+assignments:
+  - id: sql-a1
+    title: Revenue by category
+    topic: sql-aggregate
+    task: Return each category with its total revenue (quantity × price) as `revenue`, highest first.
+    solution: |
+      SELECT p.category, SUM(o.quantity * p.price) AS revenue
+      FROM order_items o JOIN products p ON p.product_id = o.product_id
+      GROUP BY p.category ORDER BY revenue DESC
+    ordered: true
+  - id: sql-a2
+    title: Customers who never ordered
+    topic: sql-joins
+    task: List the `name` of every customer with no orders, sorted by name.
+    solution: |
+      SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id
+      WHERE o.order_id IS NULL ORDER BY c.name
+    ordered: true
+  - id: sql-a3
+    title: Best-selling product per category
+    topic: sql-windows
+    task: For each category, return `category`, `product` and `units` of the product with the most units sold (any order).
+    solution: |
+      WITH units AS (
+        SELECT p.category, p.name AS product, SUM(o.quantity) AS units
+        FROM order_items o JOIN products p ON p.product_id = o.product_id
+        GROUP BY p.category, p.name
+      ), ranked AS (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY units DESC, product) AS rn FROM units
+      )
+      SELECT category, product, units FROM ranked WHERE rn = 1
+    ordered: false

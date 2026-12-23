@@ -1,0 +1,3 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+{% macro bar(pct, label="") %}<div class="progress" role="progressbar" aria-label="{{ label }}" aria-valuenow="{{ (pct*100)|round|int }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ (pct*100)|round|int }}%"></div></div>{% endmacro %}
+{% macro pct(x) %}{% if x is none %}–{% else %}{{ (x*100)|round|int }}%{% endif %}{% endmacro %}

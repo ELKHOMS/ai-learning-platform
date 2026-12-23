@@ -1,0 +1,29 @@
+:root { --brand: #4f46e5; --brand-dark: #3730a3; --ink: #0f172a; --muted: #64748b; }
+body { background: #f6f7fb; color: var(--ink); }
+.navbar { background: #fff; border-bottom: 1px solid #e8eaf2; }
+.navbar-brand { font-weight: 800; color: var(--brand) !important; letter-spacing: -.3px; }
+.nav-link.active { color: var(--brand) !important; font-weight: 600; }
+.btn-primary { background: var(--brand); border-color: var(--brand); }
+.btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+.card { border: 0; border-radius: 1rem; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+.kpi .value { font-size: 1.8rem; font-weight: 800; }
+.kpi .label { color: var(--muted); font-size: .85rem; }
+.progress { height: .55rem; border-radius: 1rem; }
+.progress-bar { background: var(--brand); }
+.lesson-body { font-size: 1.05rem; line-height: 1.7; }
+.lesson-body pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: .75rem; overflow-x: auto; }
+.lesson-body code { color: #be185d; }
+.lesson-body pre code { color: inherit; }
+.choice { display: block; border: 2px solid #e2e8f0; border-radius: .75rem; padding: .85rem 1rem; margin-bottom: .6rem; cursor: pointer; background: #fff; }
+.choice:hover { border-color: var(--brand); }
+.btn-check:checked + .choice { border-color: var(--brand); background: #eef2ff; }
+.choice.right { border-color: #16a34a; background: #f0fdf4; }
+.choice.wrong { border-color: #dc2626; background: #fef2f2; }
+.heat { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.heat span { aspect-ratio: 1; border-radius: 4px; background: #e2e8f0; }
+.rec { border-left: 4px solid var(--brand); }
+.rec.review { border-color: #f59e0b; } .rec.weak { border-color: #dc2626; } .rec.next { border-color: #4f46e5; }
+.rec.assignment { border-color: #0891b2; } .rec.certificate { border-color: #16a34a; }
+.hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 1.5rem; }
+.small-muted { color: var(--muted); font-size: .875rem; }
+.skip-link { position: absolute; left: -999px; } .skip-link:focus { left: 1rem; top: 1rem; z-index: 2000; }

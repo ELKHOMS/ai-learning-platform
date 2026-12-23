@@ -1,0 +1,13 @@
+# Learning paths: an ordered list of subjects.
+- id: data-analyst
+  title: Data Analyst
+  description: From statistics and spreadsheets-style thinking to Python, SQL and dashboards.
+  subjects: [statistics, python, sql, data-analysis, power-bi]
+- id: ml-engineer
+  title: Machine Learning Engineer
+  description: Programming and maths first, then models, evaluation and shipping them.
+  subjects: [python, statistics, data-analysis, machine-learning, software-dev]
+- id: software-developer
+  title: Software Developer
+  description: Write clean code, work with data, test and ship.
+  subjects: [python, software-dev, sql]

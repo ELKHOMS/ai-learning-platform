@@ -1,0 +1,162 @@
+id: python
+title: Python
+description: The language most data and ML work is written in.
+lessons:
+  - id: py-basics
+    title: Values, variables and types
+    topic: py-types
+    minutes: 10
+    body: |
+      Every value in Python has a **type**. The ones you use daily are `int`, `float`, `str`, `bool` and `None`.
+
+      ```python
+      price = 120          # int
+      vat = 0.14           # float
+      product = "Rice 5kg" # str
+      in_stock = True      # bool
+      total = price * (1 + vat)
+      print(type(total))   # <class 'float'>
+      ```
+
+      A variable is a name that points to a value; assigning again points the name somewhere else.
+      Strings are **immutable**: `product.upper()` returns a new string and leaves `product` unchanged.
+
+      Convert between types explicitly: `int("42")`, `str(3.5)`, `float("1e3")`. Converting a string that is
+      not a number raises `ValueError`, which is how you notice bad input early.
+
+      **f-strings** format values for people: `f"{product}: {total:,.2f} EGP"` gives `Rice 5kg: 136.80 EGP`.
+  - id: py-collections
+    title: Lists, dictionaries, sets and tuples
+    topic: py-collections
+    minutes: 12
+    body: |
+      * **list**: ordered, changeable, allows duplicates: `scores = [72, 88, 95]`
+      * **tuple**: ordered and fixed: `point = (30.04, 31.24)`
+      * **dict**: key → value lookup in constant time: `stock = {"rice": 40, "oil": 12}`
+      * **set**: unique items, fast membership tests: `seen = {"a@x.com", "b@y.com"}`
+
+      ```python
+      stock["sugar"] = 25            # add or update a key
+      low = [k for k, v in stock.items() if v < 20]   # list comprehension
+      unique_customers = len(set(emails))
+      ```
+
+      Choose by the question you ask most often. "Is X in here?" on a list scans everything; on a set or dict
+      it is a single hash lookup. Use a dict when you look things up by a key, a list when order matters.
+
+      Slicing works on lists, tuples and strings: `scores[1:]` is everything after the first, `scores[::-1]` is reversed.
+  - id: py-functions
+    title: Functions and control flow
+    topic: py-functions
+    minutes: 12
+    body: |
+      ```python
+      def discount(price: float, rate: float = 0.1) -> float:
+          """Return the price after a discount; rate is between 0 and 1."""
+          if not 0 <= rate <= 1:
+              raise ValueError("rate must be between 0 and 1")
+          return round(price * (1 - rate), 2)
+      ```
+
+      * Default arguments make calls short: `discount(200)`.
+      * **Never use a mutable default** such as `def f(items=[])`: the same list is reused on every call.
+        Use `items=None` and create the list inside.
+      * `for` loops over any iterable; `while` repeats until a condition is false; `break` leaves a loop early.
+      * `return` without a value returns `None`.
+
+      Keep functions short and give each one a single job. A function that is easy to name is usually easy to test.
+  - id: py-errors-files
+    title: Errors, files and modules
+    topic: py-errors
+    minutes: 10
+    body: |
+      Handle the errors you expect and let the rest surface:
+
+      ```python
+      try:
+          qty = int(user_input)
+      except ValueError:
+          print("Please type a whole number")
+      ```
+
+      Open files with a **context manager**, which closes the file even if an error happens:
+
+      ```python
+      with open("sales.csv", encoding="utf-8") as f:
+          header = f.readline()
+      ```
+
+      Split code into **modules** (files) and import what you need: `from statistics import mean`.
+      Install third-party packages into a **virtual environment** (`python -m venv .venv`) so each project keeps
+      its own versions.
+questions:
+  - id: py-q1
+    topic: py-types
+    difficulty: 1
+    prompt: What does `type(7 / 2)` return?
+    choices: ["int", "float", "str", "It raises an error"]
+    answer: 1
+    explanation: "`/` always returns a float in Python 3 (3.5). Use `//` for whole-number division."
+  - id: py-q2
+    topic: py-types
+    difficulty: 2
+    prompt: '`name = "ali"` then `name.upper()` is called. What is `name` afterwards?'
+    choices: ['"ALI"', '"ali"', "None", '"Ali"']
+    answer: 1
+    explanation: Strings are immutable. `upper()` returns a new string; `name` still points to "ali".
+  - id: py-q3
+    topic: py-types
+    difficulty: 2
+    prompt: What does `int("3.5")` do?
+    choices: ["Returns 3", "Returns 4", "Raises ValueError", "Returns 3.5"]
+    answer: 2
+    explanation: '`int()` on a string needs a whole-number string. Use `int(float("3.5"))` if you mean to truncate.'
+  - id: py-q4
+    topic: py-collections
+    difficulty: 1
+    prompt: Which structure gives the fastest answer to "has this email been seen before?"
+    choices: ["list", "tuple", "set", "string"]
+    answer: 2
+    explanation: Membership in a set is a hash lookup; in a list or tuple it scans every item.
+  - id: py-q5
+    topic: py-collections
+    difficulty: 2
+    prompt: What is `[10, 20, 30, 40][1:3]`?
+    choices: ["[10, 20, 30]", "[20, 30]", "[20, 30, 40]", "[10, 20]"]
+    answer: 1
+    explanation: Slices include the start index and stop before the end index.
+  - id: py-q6
+    topic: py-collections
+    difficulty: 3
+    prompt: '`d = {"a": 1}`. What does `d.get("b", 0) + d["a"]` evaluate to?'
+    choices: ["1", "KeyError", "None", "0"]
+    answer: 0
+    explanation: '`get` returns the default 0 for a missing key, and `d["a"]` is 1.'
+  - id: py-q7
+    topic: py-functions
+    difficulty: 2
+    prompt: Why is `def add(item, items=[])` risky?
+    choices: ["Lists can't be arguments", "The same list is shared between calls", "It is slower", "It raises SyntaxError"]
+    answer: 1
+    explanation: Default values are created once, when the function is defined, so every call appends to the same list.
+  - id: py-q8
+    topic: py-functions
+    difficulty: 1
+    prompt: What does a function return if it has no `return` statement?
+    choices: ["0", "An empty string", "None", "It raises an error"]
+    answer: 2
+    explanation: Python functions return `None` unless they return something else.
+  - id: py-q9
+    topic: py-errors
+    difficulty: 2
+    prompt: What is the main benefit of `with open(...) as f:`?
+    choices: ["It reads faster", "The file is closed even if an error occurs", "It locks the file", "It creates the file"]
+    answer: 1
+    explanation: The context manager closes the file when the block ends, error or not.
+  - id: py-q10
+    topic: py-errors
+    difficulty: 3
+    prompt: Which is the better habit?
+    choices: ["Wrap everything in `except Exception: pass`", "Catch the specific error you expect", "Never use try", "Catch errors only in tests"]
+    answer: 1
+    explanation: Catching broad errors hides bugs. Catch what you can handle and let unexpected errors surface.

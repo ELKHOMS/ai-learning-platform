@@ -1,0 +1,139 @@
+id: data-analysis
+title: Data Analysis with pandas
+description: Load, clean, reshape and summarise real data in Python.
+lessons:
+  - id: da-load
+    title: Loading and inspecting data
+    topic: da-inspect
+    minutes: 10
+    body: |
+      ```python
+      import pandas as pd
+      df = pd.read_csv("orders.csv", parse_dates=["order_date"])
+      df.shape          # (rows, columns)
+      df.info()         # column types and non-null counts
+      df.describe()     # summary of numeric columns
+      df.head()
+      ```
+
+      Before any analysis, answer three questions: what is one row, which columns identify it, and which
+      columns are missing values? A dataset where one row is an **order item** gives very different totals from
+      one where a row is an **order**.
+
+      Select columns with `df[["a", "b"]]` and rows with `df.loc[df["total"] > 100]`.
+  - id: da-clean
+    title: Cleaning data
+    topic: da-clean
+    minutes: 12
+    body: |
+      * Missing values: count them with `df.isna().sum()`. Drop rows only when few are affected and the
+        missingness is random; otherwise fill with a sensible value or keep a flag column.
+      * Duplicates: `df.duplicated(subset=["order_id"]).sum()`, then `drop_duplicates`.
+      * Types: dates as `datetime`, money as numbers, categories as `category`. `pd.to_numeric(col, errors="coerce")`
+        turns bad values into NaN so you can count them.
+      * Text: `df["city"].str.strip().str.title()` makes "  cairo" and "Cairo " the same value.
+
+      Write down every cleaning step. Someone should be able to rerun your notebook and get the same numbers.
+  - id: da-group
+    title: groupby, merge and pivot
+    topic: da-transform
+    minutes: 14
+    body: |
+      ```python
+      by_city = (df.groupby("city")
+                   .agg(orders=("order_id", "nunique"), revenue=("total", "sum"))
+                   .sort_values("revenue", ascending=False))
+
+      df = df.merge(customers, on="customer_id", how="left", validate="many_to_one")
+
+      monthly = df.pivot_table(index=df["order_date"].dt.to_period("M"),
+                               columns="category", values="total", aggfunc="sum")
+      ```
+
+      `validate="many_to_one"` makes pandas raise an error if the right table has duplicate keys, which
+      would silently multiply your rows. `how="left"` keeps every order even without a matching customer.
+  - id: da-story
+    title: From numbers to a recommendation
+    topic: da-communicate
+    minutes: 10
+    body: |
+      An analysis ends with a decision someone can make. Structure findings as:
+
+      1. **The answer** in one sentence ("Delivery delays, not price, explain most churn in Alexandria").
+      2. **The evidence**: one or two charts that show it plainly, with labelled axes and units.
+      3. **The caveats**: what the data can't show, sample sizes, possible biases.
+      4. **The recommendation** and how you'd measure whether it worked.
+
+      Choose charts by the question: trends over time → line; comparing categories → sorted bar;
+      distribution → histogram or box plot; relationship → scatter. Avoid pie charts with more than a few slices.
+questions:
+  - id: da-q1
+    topic: da-inspect
+    difficulty: 1
+    prompt: Which call shows column types and how many non-null values each has?
+    choices: ["df.head()", "df.info()", "df.shape", "df.columns"]
+    answer: 1
+    explanation: info() lists dtypes and non-null counts.
+  - id: da-q2
+    topic: da-inspect
+    difficulty: 2
+    prompt: Why decide what "one row" means before summing totals?
+    choices: ["It makes pandas faster", "Summing item-level rows as if they were orders inflates order counts and totals", "It is required by read_csv", "It doesn't matter"]
+    answer: 1
+    explanation: The grain of the data decides which aggregations are valid.
+  - id: da-q3
+    topic: da-clean
+    difficulty: 2
+    prompt: What does `pd.to_numeric(s, errors="coerce")` do with "12a"?
+    choices: ["Raises ValueError", "Returns 12", "Returns NaN", "Keeps the string"]
+    answer: 2
+    explanation: coerce turns unparseable values into NaN, which you can then count.
+  - id: da-q4
+    topic: da-clean
+    difficulty: 1
+    prompt: How do you count missing values per column?
+    choices: ["df.isna().sum()", "df.count()", "df.missing()", "len(df)"]
+    answer: 0
+    explanation: isna() marks missing cells; sum() counts them per column.
+  - id: da-q5
+    topic: da-clean
+    difficulty: 3
+    prompt: 40% of `income` is missing, mostly for older customers. Dropping those rows would
+    choices: ["Be safe", "Bias the analysis toward younger customers", "Increase accuracy", "Have no effect"]
+    answer: 1
+    explanation: When missingness is not random, dropping rows changes who is represented.
+  - id: da-q6
+    topic: da-transform
+    difficulty: 2
+    prompt: What does `validate="many_to_one"` in merge protect against?
+    choices: ["Missing columns", "Duplicate keys in the right table multiplying rows", "Slow merges", "Wrong dtypes"]
+    answer: 1
+    explanation: It raises an error if the right-hand keys are not unique.
+  - id: da-q7
+    topic: da-transform
+    difficulty: 2
+    prompt: Which counts distinct orders per city?
+    choices: ['groupby("city")["order_id"].count()', 'groupby("city")["order_id"].nunique()', 'groupby("city").size()', 'value_counts("city")']
+    answer: 1
+    explanation: nunique counts distinct values; count and size count rows.
+  - id: da-q8
+    topic: da-communicate
+    difficulty: 1
+    prompt: Best chart to show monthly revenue over two years?
+    choices: ["Pie chart", "Line chart", "Scatter plot", "Table only"]
+    answer: 1
+    explanation: Lines show change over time.
+  - id: da-q9
+    topic: da-communicate
+    difficulty: 2
+    prompt: What should a findings summary start with?
+    choices: ["The methods", "The answer to the question", "The data dictionary", "Every chart produced"]
+    answer: 1
+    explanation: Lead with the answer; support it with evidence and caveats.
+  - id: da-q10
+    topic: da-transform
+    difficulty: 3
+    prompt: A left merge of 1,000 orders onto customers returns 1,240 rows. What happened?
+    choices: ["Some orders had no customer", "Some customer_ids appear more than once in customers", "pandas added totals", "NaNs were dropped"]
+    answer: 1
+    explanation: Duplicate keys on the right repeat matching left rows.

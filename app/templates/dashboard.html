@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "macros.html" import bar, pct with context %}{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div><h1 class="h4 mb-0">Hi {{ user.name.split(' ')[0] }}</h1><div class="small-muted">{{ path.title if path else '' }} path</div></div>
+  {% if pp.next_lesson %}<a class="btn btn-primary" href="/lessons/{{ pp.next_lesson.id }}">Continue: {{ pp.next_lesson.title }}</a>{% endif %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Path progress</div><div class="value">{{ pct(pp.pct) }}</div>{{ bar(pp.pct, "Path progress") }}<div class="small-muted mt-1">{{ pp.done }} of {{ pp.total }} lessons</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Day streak</div><div class="value">{{ streak }}</div><div class="small-muted">days in a row</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Reviews due</div><div class="value">{{ due }}</div><a class="small" href="/review">Start reviewing</a></div></div>
+  <div class="col-6 col-lg-3"><div class="card kpi p-3"><div class="label">Time studied (estimate)</div><div class="value">{{ minutes }} min</div><div class="small-muted">lessons + questions</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card p-3 h-100"><h2 class="h6">Recommended for you</h2>
+    {% for r in recs %}<a class="rec {{ r.kind }} d-block p-3 mb-2 bg-white text-decoration-none text-reset rounded" href="{{ r.url }}"><div class="fw-semibold">{{ r.title }}</div><div class="small-muted">{{ r.reason }} · about {{ r.minutes }} min</div></a>
+    {% else %}<p class="text-muted mb-0">You're all caught up. Explore a new subject from <a href="/paths">Courses</a>.</p>{% endfor %}
+  </div></div>
+  <div class="col-lg-5">
+    <div class="card p-3 mb-3"><div class="d-flex justify-content-between"><h2 class="h6">Today's plan</h2><a class="small" href="/planner">Full week</a></div>
+      {% for i in today_plan.items %}<div class="d-flex justify-content-between small py-1 border-bottom"><a href="{{ i.url }}">{{ i.title }}</a><span class="text-muted">{{ i.minutes }} min</span></div>
+      {% else %}<p class="small-muted mb-0">Nothing planned. Enjoy the break!</p>{% endfor %}</div>
+    <div class="card p-3"><h2 class="h6">Topics to strengthen</h2>
+      {% for t in weak %}<div class="d-flex justify-content-between small py-1"><span>{{ t.title }}</span><span class="text-danger">{{ t.correct }}/{{ t.answered }} right</span></div>
+      {% else %}<p class="small-muted mb-0">None yet. Weak topics show up after at least 3 answers with low accuracy.</p>{% endfor %}</div>
+  </div>
+  <div class="col-12"><div class="card p-3"><h2 class="h6">Your path</h2><div class="row g-3">
+    {% for sid in path.subject_ids %}{% set s = cat.subjects[sid] %}<div class="col-md-4 col-lg"><a class="d-block text-reset text-decoration-none" href="/subjects/{{ sid }}"><div class="fw-semibold">{{ loop.index }}. {{ s.title }}</div>{{ bar(subject_pct[sid], s.title) }}<div class="small-muted mt-1">{{ pct(subject_pct[sid]) }} · {{ s.minutes }} min</div></a></div>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}
