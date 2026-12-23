@@ -7,6 +7,10 @@ weekly planner fits the work into the time the learner has, and SQL assignments 
 Built with **FastAPI, SQLAlchemy and PostgreSQL**, server-rendered with Jinja and Bootstrap. The study assistant
 works fully offline; an optional Claude-powered tutor can be switched on.
 
+**Live demo: [elkhoms-learnpath.pages.dev](https://elkhoms-learnpath.pages.dev)**. The real FastAPI app runs inside your browser
+(Python compiled to WebAssembly), signed in as the synthetic demo learner. The first visit takes about a minute to
+download Python; see [browser-demo/](browser-demo/README.md) for how it works.
+
 ![How the adaptive quiz picks questions](docs/images/adaptive_model.png)
 
 ## Features

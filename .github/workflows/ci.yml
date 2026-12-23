@@ -16,6 +16,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest -q
+      - name: Browser demo bridge
+        run: pytest -q browser-demo/test_bridge.py
       - name: Tests on PostgreSQL
         run: pytest -q
         env: {TEST_DATABASE_URL: "postgresql+psycopg://postgres:postgres@localhost:5432/learnpath"}

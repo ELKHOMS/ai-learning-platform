@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo</title>
+<link rel="stylesheet" href="/__host/host.css">
+</head>
+<body>
+<div id="boot">
+  <div class="card">
+    <h1 id="name">Live demo</h1>
+    <p id="status"><strong>Starting…</strong></p>
+    <div class="bar"><div id="progress"></div></div>
+    <p class="small" id="about"></p>
+    <p class="small">This demo runs the project's real Python server code <strong>inside your browser</strong> with WebAssembly (Pyodide), so it needs no server. The first visit downloads the Python runtime; later visits are faster. The data is synthetic, and changes reset when you reload.</p>
+    <p class="small" id="links"></p>
+  </div>
+</div>
+<div id="banner" hidden><span id="banner-text"></span> <a id="banner-code" href="#">Code</a> · <a href="#" id="banner-hide">Hide</a></div>
+<iframe id="app" title="Live demo" hidden></iframe>
+<script src="/__host/host.js"></script>
+</body>
+</html>

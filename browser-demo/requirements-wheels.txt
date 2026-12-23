@@ -1,0 +1,7 @@
+# Pure-Python wheels the app needs that the Pyodide distribution does not ship.
+itsdangerous==2.2.0
+python-multipart==0.0.37
+markdown-it-py==4.4.0
+mdurl==0.1.2
+reportlab==5.2.0
+charset-normalizer==3.5.3
